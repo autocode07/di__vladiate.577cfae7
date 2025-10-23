@@ -6,7 +6,7 @@ from vladiate.validators import EmptyValidator
 from vladiate import logs
 
 
-class Vlad(object):
+class Vlad():
 
     def __init__(self, source, validators={}, default_validator=EmptyValidator,
                  delimiter=None, ignore_missing_validators=False):
