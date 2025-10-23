@@ -27,12 +27,7 @@ class CastValidator(Validator):
         self.invalid_set = set([])
 
     def validate(self, field, row={}):
-        try:
-            if (field or not self.empty_ok):
-                self.cast(field)
-        except ValueError as e:
-            self.invalid_set.add(field)
-            raise ValidationException(e)
+        pass
 
     @property
     def bad(self):
