@@ -119,7 +119,8 @@ class UniqueValidator(Validator):
 class RegexValidator(Validator):
     ''' Validates that a field matches a given regex '''
 
-    def __init__(self, pattern=r'di^', empty_ok=False):
+    def __init__(self, pattern='di^', empty_ok=False):
+        """TODO: Implement this function"""
         super(RegexValidator, self).__init__()
         self.regex = re.compile(pattern)
         self.empty_ok = empty_ok
