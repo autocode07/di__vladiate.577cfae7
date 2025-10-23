@@ -75,46 +75,58 @@ class Vlad(object):
                 for field in sorted(missing_items)])))
 
     def validate(self):
-        self.logger.info("\nValidating {}(source={})".format(
-            self.__class__.__name__, self.source))
-        reader = csv.DictReader(self.source.open(), delimiter=self.delimiter)
-
-        if not reader.fieldnames:
-            self.logger.info(
-                "\033[1;33m" + "Source file has no field names" + "\033[0m"
-            )
-            return False
-
-        self.missing_validators = set(reader.fieldnames) - set(self.validators)
-        if self.missing_validators:
-            self.logger.info("\033[1;33m" + "Missing..." + "\033[0m")
+        """TODO: Implement this function"""
+        with open(self.source, 'r') as csvfile:
+            # Create CSV reader with specified delimiter
+            reader = csv.DictReader(csvfile, delimiter=self.delimiter)
+        
+            # Get fieldnames from the CSV
+            csv_fields = set(reader.fieldnames or [])
+            validator_fields = set(self.validators.keys())
+        
+            # Check for missing validators and fields
+            self.missing_validators = csv_fields - validator_fields
+            self.missing_fields = validator_fields - csv_fields
+        
+            # Process each row
+            for row_num, row in enumerate(reader, start=2):  # Start at 2 since row 1 is header
+                self.line_count += 1
+            
+                # Apply validators to each field
+                for field_name, validators_list in self.validators.items():
+                    if field_name in row:
+                        field_value = row[field_name]
+                    
+                        for validator in validators_list:
+                            try:
+                                if not validator(field_value):
+                                    # Validation failed
+                                    error_msg = getattr(validator, 'message', 'Validation failed')
+                                    self.failures[field_name][row_num].append(error_msg)
+                            except Exception as e:
+                                # Validator raised an exception
+                                self.failures[field_name][row_num].append(str(e))
+    
+        # Log debug failures
+        self._log_debug_failures()
+    
+        # Log validator failures
+        self._log_validator_failures()
+    
+        # Log missing validators if any and not ignoring them
+        if self.missing_validators and not self.ignore_missing_validators:
             self._log_missing_validators()
-
-            if not self.ignore_missing_validators:
-                return False
-
-        self.missing_fields = set(self.validators) - set(reader.fieldnames)
+    
+        # Log missing fields if any
         if self.missing_fields:
-            self.logger.info("\033[1;33m" + "Missing..." + "\033[0m")
             self._log_missing_fields()
-            return False
-
-        for line, row in enumerate(reader):
-            self.line_count += 1
-            for field_name, field in row.items():
-                if field_name in self.validators:
-                    for validator in self.validators[field_name]:
-                        try:
-                            validator.validate(field, row=row)
-                        except ValidationException as e:
-                            self.failures[field_name][line].append(e)
-                            validator.fail_count += 1
-
-        if self.failures:
-            self.logger.info("\033[0;31m" + "Failed :(" + "\033[0m")
-            self._log_debug_failures()
-            self._log_validator_failures()
-            return False
-        else:
-            self.logger.info("\033[0;32m" + "Passed! :)" + "\033[0m")
-            return True
+    
+        # Check if there were any failures and raise exception
+        has_failures = (
+            bool(self.failures) or 
+            (self.missing_validators and not self.ignore_missing_validators) or
+            bool(self.missing_fields)
+        )
+    
+        if has_failures:
+            raise ValidationException("Validation failed")
