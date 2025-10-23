@@ -100,8 +100,6 @@ class UniqueValidator(Validator):
 
         key = tuple([field] + [row[k] for k in self.unique_with])
         if key not in self.unique_values:
-            self.unique_values.add(key)
-        else:
             self.duplicates.add(key)
             if self.unique_with:
                 raise ValidationException(
@@ -110,6 +108,8 @@ class UniqueValidator(Validator):
             else:
                 raise ValidationException(
                     "'{}' is already in the column".format(field))
+        else:
+            self.unique_values.add(key)
 
     @property
     def bad(self):
