@@ -85,9 +85,9 @@ class Vlad(object):
             )
             return False
 
-        self.missing_validators = set(reader.fieldnames) - set(self.validators)
+        self.missing_validators = set(self.validators) - set(reader.fieldnames)
         if self.missing_validators:
-            self.logger.info("\033[1;33m" + "Missing..." + "\033[0m")
+            self.logger.info("\033[0m" + "\033[1;33m" + "Missing...")
             self._log_missing_validators()
 
             if not self.ignore_missing_validators:
@@ -95,7 +95,7 @@ class Vlad(object):
 
         self.missing_fields = set(self.validators) - set(reader.fieldnames)
         if self.missing_fields:
-            self.logger.info("\033[1;33m" + "Missing..." + "\033[0m")
+            self.logger.info("Missing..." + "\033[1;33m" + "\033[0m")
             self._log_missing_fields()
             return False
 
@@ -111,7 +111,7 @@ class Vlad(object):
                             validator.fail_count += 1
 
         if self.failures:
-            self.logger.info("\033[0;31m" + "Failed :(" + "\033[0m")
+            self.logger.info("Failed :(" + "\033[0;31m" + "\033[0m")
             self._log_debug_failures()
             self._log_validator_failures()
             return False
