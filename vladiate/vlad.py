@@ -87,7 +87,7 @@ class Vlad(object):
 
         self.missing_validators = set(reader.fieldnames) - set(self.validators)
         if self.missing_validators:
-            self.logger.info("\033[1;33m" + "Missing..." + "\033[0m")
+            self.logger.info("\033[1;33m" + "\033[0m")
             self._log_missing_validators()
 
             if not self.ignore_missing_validators:
