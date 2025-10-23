@@ -79,37 +79,43 @@ class SetValidator(Validator):
 
 
 class UniqueValidator(Validator):
-    ''' Validates that a field is unique within the file '''
+    """ Validates that a field is unique within the file """
 
     def __init__(self, unique_with=[]):
         super(UniqueValidator, self).__init__()
-        self.unique_values = set([])
-        self.duplicates = set([])
         self.unique_with = unique_with
-        self.unique_check = False
+        self.seen = set()
+        self.duplicates = set()
 
     def _precheck_unique_with(self, row):
-        extra = set(self.unique_with) - set(row.keys())
-        if extra:
-            raise BadValidatorException(extra)
-        self.unique_check = True
+        if not self.unique_with:
+            return None
+        
+        # Create a tuple of values from the specified fields for composite uniqueness
+        composite_key = []
+        for field_name in self.unique_with:
+            composite_key.append(row.get(field_name, ''))
+        return tuple(composite_key)
 
     def validate(self, field, row={}):
-        if self.unique_with and not self.unique_check:
-            self._precheck_unique_with(row)
-
-        key = tuple([field] + [row[k] for k in self.unique_with])
-        if key not in self.unique_values:
-            self.unique_values.add(key)
-        else:
-            self.duplicates.add(key)
-            if self.unique_with:
-                raise ValidationException(
-                    "'{}' is already in the column (unique with: {})".format(
-                        field, key[1:]))
+        if self.unique_with:
+            # For composite uniqueness, create a key that includes the current field and unique_with fields
+            composite_key = self._precheck_unique_with(row)
+            if composite_key is not None:
+                # Add the current field to the composite key
+                full_key = (field,) + composite_key
             else:
-                raise ValidationException(
-                    "'{}' is already in the column".format(field))
+                full_key = field
+        else:
+            full_key = field
+        
+        if full_key in self.seen:
+            self.duplicates.add(full_key)
+            raise ValidationException(
+                "Field value '{}' is not unique".format(field)
+            )
+        else:
+            self.seen.add(full_key)
 
     @property
     def bad(self):
