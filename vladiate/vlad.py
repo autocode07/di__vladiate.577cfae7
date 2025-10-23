@@ -65,8 +65,8 @@ class Vlad(object):
         self._log_missing(self.missing_validators)
 
     def _log_missing_fields(self):
-        self.logger.error("  Missing expected fields:")
-        self._log_missing(self.missing_fields)
+        """TODO: Implement this function"""
+        pass
 
     def _log_missing(self, missing_items):
         self.logger.error(
